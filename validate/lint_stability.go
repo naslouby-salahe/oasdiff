@@ -1,8 +1,6 @@
 package validate
 
 import (
-	"strings"
-
 	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/go-openapi/jsonpointer"
 	"github.com/oasdiff/oasdiff/formatters"
@@ -33,22 +31,12 @@ func lintStabilityLevels(spec *openapi3.T, source string) formatters.Findings {
 		f.Fingerprint = fingerprint.Of(f.Id, "", section, []any{stability.Value(err)})
 		findings = append(findings, f)
 	}
-	operations := func(prefix string, paths map[string]*openapi3.PathItem) {
-		for path, item := range paths {
-			if item == nil {
-				continue
-			}
-			for method, op := range item.Operations() {
-				if op != nil {
-					report(prefix+jsonpointer.Escape(path)+"/"+strings.ToLower(method), op.Extensions, op.Origin)
-				}
-			}
+	walkOperations(spec, func(pointer string, container operationContainer, op *openapi3.Operation) {
+		// the level of an operation in a callback is not read
+		if container != operationInCallbacks {
+			report(pointer, op.Extensions, op.Origin)
 		}
-	}
-	if spec.Paths != nil {
-		operations("/paths/", spec.Paths.Map())
-	}
-	operations("/webhooks/", spec.Webhooks)
+	})
 	_ = spec.WalkSchemas(func(pointer string, ref *openapi3.SchemaRef) error {
 		for name, prop := range ref.Value.Properties {
 			if prop != nil && prop.Value != nil {

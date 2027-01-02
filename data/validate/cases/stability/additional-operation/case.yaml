@@ -1,0 +1,7 @@
+description: An additional operation declares an unknown stability level, and so does an operation of a callback. The first is located under additionalOperations; the second is not reported, since the level of a callback operation is not read.
+findings:
+    - id: invalid-stability-level
+      level: warning
+      text: stability level `experimental` is not one of `draft`, `alpha`, `beta` or `stable`
+      section: /paths/~1files/additionalOperations/COPY
+      location: "9:9"
