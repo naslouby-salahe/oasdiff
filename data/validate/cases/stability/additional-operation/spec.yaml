@@ -1,0 +1,24 @@
+openapi: 3.2.0
+info:
+  title: Test API
+  version: 1.0.0
+paths:
+  /files:
+    additionalOperations:
+      COPY:
+        x-stability-level: experimental
+        responses:
+          "200":
+            description: OK
+    post:
+      callbacks:
+        onEvent:
+          '{$request.body#/url}':
+            post:
+              x-stability-level: experimental
+              responses:
+                "200":
+                  description: OK
+      responses:
+        "200":
+          description: OK
